@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#5b7a6b"><meta name="apple-mobile-web-app-capable" content="yes"><title>Vinde — 30 dias para aquietar a mente</title>
+<style>
+:root{--bg:#f6f1e9;--card:#fffdf9;--ink:#2b2a28;--mut:#7a746b;--acc:#5b7a6b;--acc2:#e4ece7;--bd:#e5ddd0}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1d1b;--card:#262725;--ink:#ece8e0;--mut:#a39d92;--acc:#8fb3a1;--acc2:#2f3a34;--bd:#3a3b38}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:640px;margin:auto;padding:20px}
+h1{font-size:2rem;margin:.2em 0 0;letter-spacing:.02em}.sub{color:var(--mut);margin:0 0 16px;font-style:italic}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:.4s}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:14px 0}
+.grid button{aspect-ratio:1;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:8px;font:13px system-ui;cursor:pointer;padding:0}
+.grid .done{background:var(--acc);color:#fff;border-color:var(--acc)}.grid .cur{outline:2px solid var(--acc)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin-top:12px}
+.tag{font:600 12px system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+h2{margin:.2em 0 .4em;font-size:1.5rem}blockquote{margin:12px 0;padding:10px 14px;background:var(--acc2);border-radius:10px}
+blockquote small{display:block;color:var(--mut);margin-top:4px;font-family:system-ui}
+textarea,input{width:100%;font:16px system-ui;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{flex:1;padding:12px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:600 15px system-ui;cursor:pointer}
+.btn.g{background:var(--acc2);color:var(--ink)}
+details{margin-top:18px;color:var(--mut);font:14px system-ui}.note{font:13px system-ui;color:var(--mut);margin-top:20px}
+#br{width:90px;height:90px;border-radius:50%;background:var(--acc2);margin:10px auto;display:flex;align-items:center;justify-content:center;font:13px system-ui;transition:transform 4s ease-in-out}
+</style>
+</head>
+<body><main>
+<h1>Vinde</h1><p class="sub">“Vinde a mim… e eu vos aliviarei.” — Mt 11.28</p>
+<div class="bar"><i id="pb"></i></div><div class="grid" id="grid"></div>
+<div class="card" id="day"></div>
+<details><summary>Sincronizar com Google (opcional)</summary>
+<p>Cole a URL do seu Web App do Apps Script e um código pessoal para guardar o progresso na nuvem.</p>
+<input id="api" placeholder="https://script.google.com/macros/s/.../exec"><br><br>
+<input id="code" placeholder="Seu código pessoal (ex.: maria2026)">
+<div class="row"><button class="btn g" onclick="pull()">Baixar</button><button class="btn g" onclick="push()">Enviar</button></div><p id="st"></p></details>
+<details open><summary>Lembrete diário</summary>
+<p>Horário: <input id="hr" type="time" value="08:00" style="width:auto" onchange="S.hr=this.value;save()"></p>
+<div class="row"><button class="btn g" onclick="notif()">Notificar neste aparelho</button><button class="btn g" onclick="ics()">Agenda (.ics)</button></div>
+<p style="margin-top:10px">Por e-mail (requer sincronização acima):</p>
+<input id="em" type="email" placeholder="seu@email.com"><div class="row"><button class="btn g" onclick="mail()">Receber lembrete por e-mail</button></div>
+<p id="rs"></p>
+<p>Instalar: no Android, menu do navegador &gt; “Instalar app”; no iPhone, Compartilhar &gt; “Adicionar à Tela de Início”.</p></details>
+<p class="note">O Vinde é um apoio devocional e não substitui acompanhamento psicológico ou médico. Em crise, ligue 188 (CVV, 24h, Brasil).</p>
+</main>
+<script>
+// [título, referência, versículo, reflexão, prática, oração]
+const D=[
+["Aquietar-se","Salmo 46.10","Aquietai-vos, e sabei que eu sou Deus.","Quietude não é ausência de problemas, é presença de Deus no meio deles.","Respiração 4-6: inspire 4 segundos, solte em 6. Repita por 2 minutos.","Senhor, ensina-me a parar e a saber que Tu és Deus."],
+["Vir cansado","Mateus 11.28","Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.","Jesus não pede que você chegue inteiro, apenas que venha.","Escreva em uma frase o que mais pesa hoje.","Jesus, venho cansado. Alivia-me."],
+["Entregar o cuidado","1 Pedro 5.7","Lançando sobre ele toda a vossa ansiedade, porque ele tem cuidado de vós.","Entregar é um ato repetido, não um gesto único.","Liste 3 preocupações e, ao lado de cada uma, escreva “entrego”.","Pai, lanço sobre Ti o que não consigo carregar."],
+["Nomear a emoção","Salmo 94.19","Nos muitos cuidados que dentro de mim se multiplicam, as tuas consolações recreiam a minha alma.","Os salmistas nomeavam o que sentiam. Dar nome tira o poder do que é vago.","Complete: “Estou sentindo ___ porque ___”. Dê nota de 0 a 10.","Deus, consola-me exatamente onde dói."],
+["Um dia de cada vez","Mateus 6.34","Não estejais, pois, inquietos pelo dia de amanhã, porque o dia de amanhã cuidará de si mesmo.","A ansiedade vive no futuro; a graça é entregue hoje.","Escolha 1 tarefa pequena para hoje e deixe o resto para amanhã.","Senhor, dá-me graça para hoje."],
+["Oração em lugar de aflição","Filipenses 4.6-7","Não estejais inquietos por coisa alguma; antes as vossas petições sejam em tudo conhecidas diante de Deus pela oração e súplica, com ação de graças.","Paz não vem de resolver tudo, mas de apresentar tudo.","Transforme cada preocupação em um pedido específico a Deus.","Pai, aqui estão meus pedidos. Dá-me a Tua paz."],
+["Pensamentos não são fatos","2 Coríntios 10.5","Levando cativo todo o entendimento à obediência de Cristo.","Nem todo pensamento merece morada na sua mente.","Pegue um pensamento ansioso e pergunte: “Quais são as evidências a favor e contra?”","Jesus, governa os meus pensamentos."],
+["Ancorar no presente","Salmo 23.1","O Senhor é o meu pastor; nada me faltará.","O pastor cuida da ovelha agora, não só no futuro.","Aterramento 5-4-3-2-1: 5 coisas que vê, 4 que toca, 3 que ouve, 2 que cheira, 1 que saboreia.","Pastor, estou aqui contigo, agora."],
+["Não temer","Isaías 41.10","Não temas, porque eu sou contigo; não te assombres, porque eu sou o teu Deus.","A ordem “não temas” vem sempre acompanhada de uma presença.","Escreva seu maior medo e uma pessoa ou recurso que o ajudaria.","Deus, sê comigo no que temo."],
+["O corpo também ora","1 Reis 19.5-6","Um anjo cuidou de Elias com comida e descanso antes de qualquer sermão. (paráfrase)","Cuidar do corpo é parte do cuidado da alma.","Beba água, coma algo, alongue por 5 minutos.","Senhor, ensina-me a cuidar do corpo que me deste."],
+["Confiar sem entender","Provérbios 3.5","Confia no Senhor de todo o teu coração e não te estribes no teu próprio entendimento.","Confiar é aceitar não ter todas as respostas.","Anote algo que você não controla e diga: “Isso não é meu para resolver hoje”.","Pai, confio, mesmo sem entender."],
+["Hora da preocupação","Salmo 55.22","Lança o teu cuidado sobre o Senhor, e ele te sustentará.","Preocupar-se tem hora; o resto do dia é para viver.","Reserve 15 minutos para escrever preocupações. Fora dele, adie-as para esse horário.","Senhor, sustenta-me enquanto espero."],
+["Descanso","Salmo 127.2","Ele dá aos seus amados o sono. (paráfrase)","Dormir é um ato de confiança: o mundo continua sem você.","Hoje, desligue telas 30 minutos antes de dormir.","Deus, ensina-me a descansar em Ti."],
+["Coragem","Josué 1.9","Esforça-te, e tem bom ânimo; o Senhor teu Deus é contigo por onde quer que andares.","Coragem é agir com medo, acompanhado.","Faça hoje uma coisa pequena que vem adiando por medo.","Senhor, vai comigo."],
+["Olhar para as aves","Mateus 6.26","Olhai para as aves do céu… não valeis vós muito mais do que elas?","Seu valor não depende do seu desempenho.","Passe 5 minutos observando a natureza, sem celular.","Pai, lembra-me de que sou Teu filho."],
+["Gratidão","1 Tessalonicenses 5.18","Em tudo dai graças. (paráfrase do contexto)","Gratidão treina a atenção a enxergar o que ainda está de pé.","Escreva 3 coisas boas de hoje, por menores que sejam.","Obrigado, Senhor, por hoje."],
+["Paz que excede","João 14.27","Deixo-vos a paz, a minha paz vos dou; não se turbe o vosso coração, nem se atemorize.","A paz de Cristo não é a paz do mundo: ela convive com o caos.","Repita devagar “A tua paz me basta” por 2 minutos.","Jesus, dá-me a Tua paz."],
+["Compaixão por si","Salmo 103.13-14","Como um pai se compadece de seus filhos, assim o Senhor se compadece. (paráfrase)","Deus sabe do que somos feitos; você também pode ser gentil consigo.","Diga a si mesmo o que diria a um amigo na sua situação.","Pai, ajuda-me a me tratar como Tu me tratas."],
+["Ajuda dos outros","Eclesiastes 4.9-10","Melhor é serem dois do que um… porque se caírem, um levanta o seu companheiro.","Ansiedade cresce no isolamento.","Mande mensagem para alguém de confiança e conte como está.","Senhor, traz pessoas para caminhar comigo."],
+["Mudar o foco","Filipenses 4.8","Tudo o que é verdadeiro, tudo o que é honesto, tudo o que é puro… nisso pensai.","Você escolhe, aos poucos, onde pousa a atenção.","Reduza hoje 30 minutos de notícias ou redes sociais.","Deus, guarda o que entra em minha mente."],
+["Esperar","Isaías 40.31","Os que esperam no Senhor renovarão as suas forças.","Esperar também é caminhar, só que por dentro.","Caminhe 10 minutos, devagar, orando a cada passo.","Senhor, renova as minhas forças."],
+["Verdade sobre si","2 Timóteo 1.7","Deus não nos deu o espírito de temor, mas de fortaleza, e de amor, e de moderação.","Medo não é a sua identidade.","Escreva 3 qualidades suas que a ansiedade esconde.","Pai, lembra-me de quem sou em Ti."],
+["Renovar a mente","Romanos 12.2","Transformai-vos pela renovação do vosso entendimento.","Mudança é treino diário, não decisão única.","Troque um pensamento repetitivo por uma frase bíblica curta.","Senhor, renova-me aos poucos."],
+["Gatilhos","Provérbios 4.23","Sobre tudo o que se deve guardar, guarda o teu coração. (paráfrase)","Conhecer seus gatilhos é sabedoria, não fraqueza.","Anote 3 situações que disparam ansiedade e um primeiro passo para cada.","Deus, dá-me sabedoria para me proteger."],
+["Movimento","Salmo 121.1-2","O meu socorro vem do Senhor, que fez os céus e a terra.","O corpo em movimento ajuda a descarregar tensão.","Faça 15 a 20 minutos de atividade física leve.","Senhor, meu socorro vem de Ti."],
+["Perdoar o passado","Filipenses 3.13","Esquecendo-me das coisas que atrás ficam e avançando para as que estão diante de mim. (paráfrase)","Culpa e remorso também alimentam a ansiedade.","Escreva uma carta (que você não vai enviar) a si mesmo, com compaixão.","Pai, perdoa-me e ajuda-me a seguir."],
+["Limites","Marcos 6.31","Vinde vós, aparte, a um lugar deserto, e repousai um pouco.","Dizer “não” também é cuidar da vida que Deus lhe deu.","Recuse hoje uma demanda que você não precisa assumir.","Senhor, ensina-me a descansar sem culpa."],
+["Silêncio","Salmo 62.1","Só em Deus espera silenciosa a minha alma. (paráfrase)","O silêncio deixa de assustar quando Deus está nele.","Fique 10 minutos em silêncio, sem pedir nada, apenas presente.","Deus, estou aqui em silêncio."],
+["Esperança","Jeremias 29.11","Eu sei os pensamentos que penso de vós, pensamentos de paz e não de mal. (paráfrase)","O futuro não é seu inimigo; ele está nas mãos de Deus.","Escreva uma esperança para os próximos 6 meses.","Pai, confio meu futuro a Ti."],
+["Recaídas","Lamentações 3.22-23","As suas misericórdias não têm fim; novas são cada manhã.","Ter um dia difícil não anula o caminho feito.","Releia suas anotações e reconheça seus avanços.","Senhor, as Tuas misericórdias me recomeçam."],
+["Seguir em paz","Números 6.24-26","O Senhor te abençoe e te guarde… e te dê a paz. (paráfrase)","Você chega ao fim, mas o caminho de quietude continua.","Escolha 2 práticas desses dias para manter na rotina.","Obrigado, Senhor. Guarda-me e dá-me paz. Amém."]
+];
+const $=id=>document.getElementById(id);
+let S;try{S=JSON.parse(localStorage.vinde||"{}")}catch(e){S={}}
+S.done=S.done||{};S.notes=S.notes||{};S.cur=S.cur||1;
+const save=()=>{try{localStorage.vinde=JSON.stringify(S)}catch(e){}};
+function render(){
+ const n=Object.keys(S.done).length;$("pb").style.width=(n/30*100)+"%";
+ $("grid").innerHTML=D.map((_,i)=>`<button class="${S.done[i+1]?'done':''} ${S.cur==i+1?'cur':''}" onclick="go(${i+1})">${i+1}</button>`).join("");
+ const d=D[S.cur-1];
+ $("day").innerHTML=`<div class="tag">Dia ${S.cur} de 30 · ${n} concluídos</div><h2>${d[0]}</h2>
+ <blockquote>“${d[2]}”<small>${d[1]}</small></blockquote>
+ <p>${d[3]}</p><div class="tag">Prática</div><p>${d[4]}</p>
+ ${S.cur==1||S.cur==16?'<div id="br">respire</div><button class="btn g" style="width:100%" onclick="breathe()">Guiar respiração</button>':''}
+ <div class="tag" style="margin-top:12px">Oração</div><p><em>${d[5]}</em></p>
+ <textarea id="nt" rows="3" placeholder="Anotações do dia…" oninput="S.notes[S.cur]=this.value;save()">${S.notes[S.cur]||''}</textarea>
+ <div class="row"><button class="btn g" onclick="go(S.cur-1)">‹ Anterior</button>
+ <button class="btn" onclick="fin()">${S.done[S.cur]?'Concluído ✓':'Concluir dia'}</button>
+ <button class="btn g" onclick="go(S.cur+1)">Próximo ›</button></div>`;
+ $("api").value=S.api||"";$("code").value=S.code||"";
+}
+function go(i){if(i<1||i>30)return;S.cur=i;save();render();scrollTo(0,0)}
+function fin(){S.done[S.cur]=!S.done[S.cur];if(!S.done[S.cur])delete S.done[S.cur];save();render()}
+function breathe(){const b=$("br");let on=true,k=0;const t=setInterval(()=>{b.style.transform=on?"scale(1.6)":"scale(1)";b.textContent=on?"inspire":"solte devagar";on=!on;if(++k>12){clearInterval(t);b.textContent="respire"}},4000);}
+function cfg(){S.api=$("api").value.trim();S.code=$("code").value.trim();save();return S.api&&S.code}
+async function push(){if(!cfg())return $("st").textContent="Preencha URL e código.";
+ try{const r=await fetch(S.api,{method:"POST",body:JSON.stringify({code:S.code,data:{done:S.done,notes:S.notes,cur:S.cur}})});$("st").textContent=(await r.json()).ok?"Enviado ✓":"Erro ao enviar."}catch(e){$("st").textContent="Falha de conexão."}}
+async function pull(){if(!cfg())return $("st").textContent="Preencha URL e código.";
+ try{const r=await fetch(S.api+"?code="+encodeURIComponent(S.code));const j=await r.json();
+ if(j.data){S.done=j.data.done||{};S.notes=j.data.notes||{};S.cur=j.data.cur||1;save();render();$("st").textContent="Baixado ✓"}else $("st").textContent="Nada salvo para esse código."}catch(e){$("st").textContent="Falha de conexão."}}
+render();
+
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+S.hr=S.hr||"08:00";$("hr").value=S.hr;
+let tm;function sched(){clearTimeout(tm);if(!S.nt||Notification.permission!=="granted")return;
+ const [h,m]=S.hr.split(":");const t=new Date();t.setHours(h,m,0,0);if(t<=new Date())t.setDate(t.getDate()+1);
+ tm=setTimeout(async()=>{const o={body:"Hora do seu momento com Deus: dia "+S.cur+".",icon:"icon-192.png"};
+  try{const r=await navigator.serviceWorker.ready;r.showNotification("Vinde",o)}catch(e){new Notification("Vinde",o)}sched()},t-new Date())}
+async function notif(){if(!("Notification" in window))return $("rs").textContent="Seu navegador não suporta notificações.";
+ const p=await Notification.requestPermission();if(p!=="granted")return $("rs").textContent="Permissão negada.";
+ S.nt=1;S.hr=$("hr").value;save();sched();$("rs").textContent="Ativado. Funciona com o app aberto ou em segundo plano; para garantia, use também a agenda ou o e-mail."}
+function ics(){const [h,m]=$("hr").value.split(":");const d=new Date();d.setDate(d.getDate()+1);
+ const z=n=>String(n).padStart(2,"0");const ds=""+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"T"+z(h)+z(m)+"00";
+ const t="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Vinde//PT\r\nBEGIN:VEVENT\r\nUID:vinde-"+Date.now()+"@vinde\r\nDTSTAMP:"+ds+"\r\nDTSTART:"+ds+"\r\nDURATION:PT15M\r\nRRULE:FREQ=DAILY;COUNT=30\r\nSUMMARY:Vinde: momento com Deus\r\nDESCRIPTION:"+location.href.split("#")[0]+"\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Vinde\r\nTRIGGER:PT0M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR";
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/calendar"}));a.download="vinde.ics";a.click()}
+async function mail(){if(!cfg())return $("rs").textContent="Preencha URL e código na sincronização.";
+ const e=$("em").value.trim();if(!e)return $("rs").textContent="Informe o e-mail.";
+ try{const r=await fetch(S.api,{method:"POST",body:JSON.stringify({action:"subscribe",code:S.code,email:e,hora:+$("hr").value.split(":")[0],link:location.href.split("#")[0]})});
+ $("rs").textContent=(await r.json()).ok?"Lembrete por e-mail ativado ✓":"Erro ao ativar."}catch(x){$("rs").textContent="Falha de conexão."}}
+sched();
+</script>
+</body></html>
