@@ -102,9 +102,9 @@ function go(i){if(i<1||i>30)return;S.cur=i;save();render();scrollTo(0,0)}
 function fin(){S.done[S.cur]=!S.done[S.cur];if(!S.done[S.cur])delete S.done[S.cur];save();render()}
 function breathe(){const b=$("br");let on=true,k=0;const t=setInterval(()=>{b.style.transform=on?"scale(1.6)":"scale(1)";b.textContent=on?"inspire":"solte devagar";on=!on;if(++k>12){clearInterval(t);b.textContent="respire"}},4000);}
 function cfg(){S.api=$("api").value.trim();S.code=$("code").value.trim();save();return S.api&&S.code}
-async function push(){if(!cfg())return $("st").textContent="Preencha URL e código.";
+async function push(){if(!cfg())return $("st").textContent="https://script.google.com/macros/s/AKfycbwjsTQbogHA9cA-P_u15KzDBScFSDvirwv5tiuqILwdiS0o9Wf1-ej3XBGxERxnzllz/exec";
  try{const r=await fetch(S.api,{method:"POST",body:JSON.stringify({code:S.code,data:{done:S.done,notes:S.notes,cur:S.cur}})});$("st").textContent=(await r.json()).ok?"Enviado ✓":"Erro ao enviar."}catch(e){$("st").textContent="Falha de conexão."}}
-async function pull(){if(!cfg())return $("st").textContent="Preencha URL e código.";
+async function pull(){if(!cfg())return $("st").textContent="https://script.google.com/macros/s/AKfycbwjsTQbogHA9cA-P_u15KzDBScFSDvirwv5tiuqILwdiS0o9Wf1-ej3XBGxERxnzllz/exec";
  try{const r=await fetch(S.api+"?code="+encodeURIComponent(S.code));const j=await r.json();
  if(j.data){S.done=j.data.done||{};S.notes=j.data.notes||{};S.cur=j.data.cur||1;save();render();$("st").textContent="Baixado ✓"}else $("st").textContent="Nada salvo para esse código."}catch(e){$("st").textContent="Falha de conexão."}}
 render();
